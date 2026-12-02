@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#0b2a4a">
+  <meta name="format-detection" content="telephone=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+  <title>ระบบสารสนเทศ โรงเรียนสารบรรณ กรมสารบรรณทหารเรือ</title>
+  <meta name="description" content="ระบบสารสนเทศ โรงเรียนสารบรรณ กรมสารบรรณทหารเรือ">
+
+  <!-- Open Graph (LINE / Facebook / Messenger) -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="ระบบสารสนเทศ โรงเรียนสารบรรณ กรมสารบรรณทหารเรือ">
+  <meta property="og:description" content="เข้าใช้งานระบบสารสนเทศของโรงเรียนสารบรรณ กรมสารบรรณทหารเรือ ผ่านเว็บไซต์ได้ทุกอุปกรณ์">
+  <meta property="og:image" content="https://s.imgz.io/2026/11/27/logo548fbf0ae88b1fda.th.png">
+  <meta property="og:image:alt" content="โลโก้โรงเรียนสารบรรณ">
+  <meta property="og:locale" content="th_TH">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:image" content="https://s.imgz.io/2026/11/27/logo548fbf0ae88b1fda.th.png">
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" href="https://s.imgz.io/2026/11/27/logo548fbf0ae88b1fda.th.png">
+  <link rel="apple-touch-icon" href="https://s.imgz.io/2026/11/27/logo548fbf0ae88b1fda.th.png">
+
+  <!-- เร่งการเชื่อมต่อ -->
+  <link rel="preconnect" href="https://script.google.com" crossorigin>
+  <link rel="preconnect" href="https://s.imgz.io" crossorigin>
+  <link rel="dns-prefetch" href="https://script.googleusercontent.com">
+
+  <style>
+    /* ============ ตั้งค่าที่ปรับได้ ============ */
+    :root {
+      --bg: #ffffff;
+      --loader-bg: #ffffff;
+      --accent: #0b2a4a;
+      --accent-soft: rgba(11, 42, 74, .15);
+      --vh: 1vh; /* ถูกอัปเดตด้วย JS เป็น fallback ของ WebView เก่า */
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;           /* ไม่มี scrollbar ซ้อนด้านนอก */
+      background: var(--bg);
+      -webkit-text-size-adjust: 100%;
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior: none;
+    }
+
+    body {
+      position: fixed;            /* กันหน้าเด้ง/กระตุกใน iOS & LINE WebView */
+      inset: 0;
+      font-family: "Sarabun", "Noto Sans Thai", system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+
+    /* ตัวห่อ iframe: เต็มจอ + รองรับ Safe Area */
+    #app {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      width: 100%;
+      height: 100vh;                                  /* fallback เก่า */
+      height: calc(var(--vh) * 100);                  /* fallback JS */
+      height: 100dvh;                                 /* มาตรฐานใหม่ */
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-right: env(safe-area-inset-right, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      padding-left: env(safe-area-inset-left, 0px);
+      overflow: hidden;
+      background: var(--bg);
+    }
+
+    /* ครอปแถบแบนเนอร์ของ GAS (ดูคำอธิบายใน README) — ปรับค่า --crop ในส่วน JS */
+    #frameBox {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    #appFrame {
+      display: block;
+      position: absolute;
+      left: 0;
+      top: calc(var(--crop, 0px) * -1);
+      width: 100%;
+      height: calc(100% + var(--crop, 0px));
+      border: none;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      background: var(--bg);
+    }
+
+    /* ============ Loading Screen ============ */
+    #loader {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 22px;
+      background: var(--loader-bg);
+      opacity: 1;
+      visibility: visible;
+      transition: opacity .5s ease, visibility .5s ease;
+      padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px)
+               env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+    }
+    #loader.hide {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .logo-wrap {
+      position: relative;
+      width: 132px;
+      height: 132px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .logo-wrap img {
+      width: 86px;
+      height: 86px;
+      object-fit: contain;
+      animation: pulse 1.8s ease-in-out infinite;
+      position: relative;
+      z-index: 2;
+    }
+    .ring {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 4px solid var(--accent-soft);
+      border-top-color: var(--accent);
+      animation: spin 1s linear infinite;
+    }
+
+    .loader-text {
+      color: var(--accent);
+      font-size: 15px;
+      letter-spacing: .3px;
+      text-align: center;
+      line-height: 1.5;
+      padding: 0 24px;
+    }
+    .dots::after {
+      content: "";
+      animation: dots 1.4s steps(4, end) infinite;
+    }
+
+    #slowHint {
+      display: none;
+      font-size: 13px;
+      color: #5b6b7c;
+      text-align: center;
+      padding: 0 24px;
+    }
+    #slowHint a { color: var(--accent); font-weight: 600; }
+
+    @keyframes spin  { to { transform: rotate(360deg); } }
+    @keyframes pulse { 0%,100% { transform: scale(1); opacity: 1; } 50% { transform: scale(.92); opacity: .85; } }
+    @keyframes dots  { 0%{content:""} 25%{content:"."} 50%{content:".."} 75%,100%{content:"..."} }
+
+    @media (prefers-reduced-motion: reduce) {
+      .ring, .logo-wrap img, .dots::after { animation-duration: 3s; }
+    }
+
+    noscript {
+      position: fixed; inset: 0; z-index: 10000;
+      display: flex; align-items: center; justify-content: center;
+      background: #fff; color: #333; text-align: center; padding: 24px;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="loader" role="status" aria-live="polite">
+    <div class="logo-wrap">
+      <div class="ring"></div>
+      <img src="https://s.imgz.io/2026/11/27/logo548fbf0ae88b1fda.th.png" alt="โลโก้" decoding="async">
+    </div>
+    <div class="loader-text">กำลังโหลดระบบ<span class="dots"></span></div>
+    <div id="slowHint">
+      ใช้เวลานานกว่าปกติ ·
+      <a href="#" id="openDirect" target="_blank" rel="noopener">เปิดในหน้าต่างใหม่</a>
+    </div>
+  </div>
+
+  <div id="app">
+    <div id="frameBox">
+      <iframe
+        id="appFrame"
+        title="ระบบสารสนเทศ"
+        src="https://script.google.com/macros/s/AKfycbwSWK1BtZ8Up5dL8J8ut21j-iv1Rq8EKA_JHhNwACzxh0skHBaCL2Y05Ct2cIBUbXRs/exec"
+        allow="fullscreen; clipboard-read; clipboard-write; geolocation; microphone; camera"
+        allowfullscreen
+        referrerpolicy="strict-origin-when-cross-origin"
+        scrolling="no"
+        frameborder="0"></iframe>
+    </div>
+  </div>
+
+  <noscript>กรุณาเปิดใช้งาน JavaScript เพื่อใช้งานระบบ</noscript>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ===== ตั้งค่า ===== */
+      var GAS_URL = "https://script.google.com/macros/s/AKfycbwSWK1BtZ8Up5dL8J8ut21j-iv1Rq8EKA_JHhNwACzxh0skHBaCL2Y05Ct2cIBUbXRs/exec";
+      var FALLBACK_MS = 8000;      // บังคับซ่อน Loading หลังครบเวลานี้
+      var SLOW_HINT_MS = 5000;     // แสดงลิงก์ "เปิดในหน้าต่างใหม่" หากโหลดนาน
+      var CROP_BANNER_PX = 0;      // ตั้งเป็น 40 ถ้าต้องการครอปแถบเตือนของ GAS (ดู README)
+
+      var loader = document.getElementById('loader');
+      var frame  = document.getElementById('appFrame');
+      var hint   = document.getElementById('slowHint');
+      var direct = document.getElementById('openDirect');
+      var hidden = false;
+
+      var ua = navigator.userAgent || '';
+      var isLine = /\bLine\//i.test(ua);
+      var isFb   = /FBAN|FBAV|FB_IAB|FBIOS/i.test(ua);
+      var isMsgr = /Messenger|MessengerLite|FBAN\/Messenger/i.test(ua);
+      var isInApp = isLine || isFb || isMsgr;
+      if (isInApp) document.documentElement.classList.add('in-app');
+
+      /* แก้ปัญหา 100vh ใน WebView เก่า */
+      function setVh() {
+        var h = (window.visualViewport ? window.visualViewport.height : window.innerHeight);
+        document.documentElement.style.setProperty('--vh', (h * 0.01) + 'px');
+      }
+      setVh();
+      window.addEventListener('resize', setVh, { passive: true });
+      window.addEventListener('orientationchange', function () { setTimeout(setVh, 250); }, { passive: true });
+      if (window.visualViewport) window.visualViewport.addEventListener('resize', setVh, { passive: true });
+
+      /* ครอปแบนเนอร์ GAS (ถ้าตั้งค่า) */
+      if (CROP_BANNER_PX > 0) {
+        document.documentElement.style.setProperty('--crop', CROP_BANNER_PX + 'px');
+      }
+
+      /* ลิงก์สำรองเปิดตรง */
+      direct.href = GAS_URL;
+
+      /* ซ่อน Loading แบบ Fade Out */
+      function hideLoader() {
+        if (hidden) return;
+        hidden = true;
+        loader.classList.add('hide');
+        setTimeout(function () {
+          if (loader && loader.parentNode) loader.parentNode.removeChild(loader);
+        }, 700);
+      }
+
+      frame.addEventListener('load', function () {
+        // หน่วงเล็กน้อยให้เนื้อหาใน GAS วาดเสร็จ ลดอาการจอกระตุก/ขาว
+        setTimeout(hideLoader, 250);
+      });
+      frame.addEventListener('error', hideLoader);
+
+      // Fallback: บาง In-App Browser ไม่ส่ง onload
+      setTimeout(hideLoader, FALLBACK_MS);
+      setTimeout(function () { if (!hidden) hint.style.display = 'block'; }, SLOW_HINT_MS);
+
+      /* กัน pinch-zoom / double-tap zoom บน iOS */
+      ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (evt) {
+        document.addEventListener(evt, function (e) { e.preventDefault(); }, { passive: false });
+      });
+      var lastTouch = 0;
+      document.addEventListener('touchend', function (e) {
+        var now = Date.now();
+        if (now - lastTouch <= 300) e.preventDefault();
+        lastTouch = now;
+      }, { passive: false });
+
+      /* กันหน้าเด้งเมื่อลากนอก iframe (iOS) */
+      document.addEventListener('touchmove', function (e) {
+        if (e.target === document.body || e.target === document.documentElement) e.preventDefault();
+      }, { passive: false });
+    })();
+  </script>
+</body>
+</html>
