@@ -1,0 +1,16 @@
+# _headers (Netlify) — ใช้แทน netlify.toml ได้ ไม่ต้องใช้ทั้งสองไฟล์
+
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: fullscreen=(self "https://script.google.com" "https://*.googleusercontent.com"), clipboard-read=(self "https://script.google.com" "https://*.googleusercontent.com"), clipboard-write=(self "https://script.google.com" "https://*.googleusercontent.com"), geolocation=(self "https://script.google.com" "https://*.googleusercontent.com"), microphone=(self "https://script.google.com" "https://*.googleusercontent.com"), camera=(self "https://script.google.com" "https://*.googleusercontent.com")
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://s.imgz.io; frame-src https://script.google.com https://*.googleusercontent.com; connect-src 'self'; base-uri 'self'; form-action 'self'
+
+/
+  Cache-Control: public, max-age=0, must-revalidate
+
+/index.html
+  Cache-Control: public, max-age=0, must-revalidate
+
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
